@@ -104,11 +104,12 @@ export function HistoryPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1400px] pb-8">
-      <div className="space-y-8 pb-8">
+      <div className="space-y-8 border-b border-line pb-8">
         <PageHeader
           icon={History}
           title="History"
           description="Resolved and closed tickets, newest first."
+          rule={false}
           actions={
             <>
               <SearchBox value={h.search} onCommit={(v) => h.patch({ q: v || null })} />
@@ -129,7 +130,7 @@ export function HistoryPage() {
         </div>
       </div>
 
-      <div className="pt-3">
+      <div className="pt-8">
         {showSkeleton ? (
           <>
             <div className="hidden lg:block">

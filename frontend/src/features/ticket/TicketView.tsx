@@ -135,8 +135,17 @@ export function TicketView({ id }: { id: string }) {
   }, [ticket, t.update])
 
   const reopen = useCallback(() => {
-    t.update.mutate({ status: 'IN_PROGRESS' }, { onSuccess: () => { announce('Ticket reopened'); focusPrimary() } })
-  }, [t.update])
+    if (!ticket || isOpenStatus(ticket.status)) return
+    const fromResolved = ticket.status === 'RESOLVED'
+    setConfirm({
+      title: 'Reopen this ticket?',
+      description: fromResolved
+        ? `${ticket.requester_profile.name.split(' ')[0]} will see it as open again, and you can reply.`
+        : 'It moves back to In Progress so you can reply.',
+      confirmLabel: 'Reopen ticket',
+      onConfirm: () => t.update.mutate({ status: 'IN_PROGRESS' }, { onSuccess: () => { announce('Ticket reopened'); focusPrimary() } }),
+    })
+  }, [ticket, t.update])
 
   const openComposer = useCallback((m: ComposerMode) => {
     setDrawer(false)
@@ -248,50 +257,57 @@ export function TicketView({ id }: { id: string }) {
   return (
     // The page scrolls as a whole; the conversation and side panel below get a fixed, comfortable height and scroll inside.
     <div className="scroll-quiet flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className={cn('shrink-0 pt-6 md:pt-8', PAGE)}>
-        <div className="mb-8 flex min-h-10 items-center gap-3 md:mb-10">
-          <nav aria-label="Breadcrumb" className="min-w-0">
-            <ol className="flex min-w-0 items-center gap-2 text-[15px]">
-              <li>
-                <Link to={nav.backTo} className="rounded-sm font-medium whitespace-nowrap text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-violet focus-visible:outline-none">
-                  {nav.backLabel === 'History' ? 'Ticket history' : 'Tickets'}
-                </Link>
-              </li>
-              <li aria-hidden className="text-ink-3">
-                <ChevronRight className="size-4" />
-              </li>
-              <li className="min-w-0 truncate font-mono font-semibold text-ink" aria-current="page">
-                {ticket.reference}
-              </li>
-            </ol>
-          </nav>
-          {nav.position && nav.total ? (
-            <div className="ml-auto flex shrink-0 items-center rounded-control border border-line bg-surface p-1 shadow-panel" role="group" aria-label="Move between tickets">
-              <IconButton label="Previous ticket" shortcut="[" icon={ChevronUp} onClick={onPrev} disabled={!onPrev} className="size-9" />
-              <span className="px-3 text-sm whitespace-nowrap text-ink-3 tabular-nums" aria-live="polite">
-                <span className="font-semibold text-ink">{nav.position}</span> of {nav.total}
-              </span>
-              <IconButton label="Next ticket" shortcut="]" icon={ChevronDown} onClick={onNext} disabled={!onNext} className="size-9" />
-            </div>
-          ) : null}
+      {/* Top padding matches the dock (pt-3) so the breadcrumb sits on the same line as the workspace name. */}
+      <div className={cn('shrink-0 pt-3', PAGE)}>
+        <div className="border-b border-line pb-3">
+          <div className="flex h-9 items-center gap-3">
+            <nav aria-label="Breadcrumb" className="min-w-0">
+              <ol className="flex min-w-0 items-center gap-1.5 text-sm">
+                <li>
+                  <Link to={nav.backTo} className="rounded-sm font-medium whitespace-nowrap text-ink-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-violet focus-visible:outline-none">
+                    {nav.backLabel === 'History' ? 'Ticket history' : 'Tickets'}
+                  </Link>
+                </li>
+                <li aria-hidden className="text-ink-3">
+                  <ChevronRight className="size-3.5" />
+                </li>
+                <li className="min-w-0 truncate font-mono font-semibold text-ink" aria-current="page">
+                  {ticket.reference}
+                </li>
+              </ol>
+            </nav>
+            {nav.position && nav.total ? (
+              <div className="ml-auto flex h-8 shrink-0 overflow-hidden rounded-control border border-line bg-surface" role="group" aria-label="Move between tickets">
+                <IconButton label="Previous ticket" shortcut="[" icon={ChevronUp} onClick={onPrev} disabled={!onPrev} className="size-8 rounded-none [&_svg]:size-4" />
+                <span className="flex items-center gap-1 border-x border-line px-3 text-xs whitespace-nowrap text-ink-3 tabular-nums" aria-live="polite">
+                  <span className="font-semibold text-ink">{nav.position}</span>
+                  <span>of</span>
+                  <span className="font-semibold text-ink">{nav.total}</span>
+                </span>
+                <IconButton label="Next ticket" shortcut="]" icon={ChevronDown} onClick={onNext} disabled={!onNext} className="size-8 rounded-none [&_svg]:size-4" />
+              </div>
+            ) : null}
+          </div>
         </div>
-        <TicketHeader
-          ticket={ticket}
-          fields={fields}
-          a={{
-            compact,
-            onOpenDetails: toggleDrawer,
-            onCustomer: showCustomer,
-            meId,
-            readOnly,
-            busy,
-            onResolve: resolve,
-            onReopen: reopen,
-            onRerun: () => t.rerun.mutate(),
-            rerunning: t.rerun.isPending,
-          }}
-        />
-        {notices.length > 0 && <div className="mt-3 space-y-2">{notices}</div>}
+        <div className="pt-5 md:pt-6">
+          <TicketHeader
+            ticket={ticket}
+            fields={fields}
+            a={{
+              compact,
+              onOpenDetails: toggleDrawer,
+              onCustomer: showCustomer,
+              meId,
+              readOnly,
+              busy,
+              onResolve: resolve,
+              onReopen: reopen,
+              onRerun: () => t.rerun.mutate(),
+              rerunning: t.rerun.isPending,
+            }}
+          />
+          {notices.length > 0 && <div className="mt-3 space-y-2">{notices}</div>}
+        </div>
       </div>
 
       <div className={cn('flex h-[max(36rem,calc(100svh-6rem))] shrink-0 gap-6 pt-8 pb-6 md:pt-10 md:pb-8', PAGE)}>

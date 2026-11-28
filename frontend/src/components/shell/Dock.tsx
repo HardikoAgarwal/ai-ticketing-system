@@ -72,7 +72,7 @@ function WorkspaceBlock() {
   const memberships = user?.memberships ?? []
   const trigger = (
     <button className={cn(ROW, 'h-[45px] rounded-[12px] px-[2.5px] text-ink hover:bg-sunken')} aria-label={memberships.length > 1 ? `Workspace: ${brief?.name}. Switch workspace` : `Workspace: ${brief?.name}`}>
-      <Avatar name={brief?.name} size="lg" className="bg-ink text-canvas border-ink" />
+      <Avatar name={brief?.name} size="lg" className="border-brand bg-brand text-on-brand" />
       <span className={cn(LABEL, 'flex-1 pl-0.5 text-left text-[15px] font-semibold tracking-tight')}>{brief?.name ?? 'Workspace'}</span>
       {memberships.length > 1 && <ChevronsUpDown className={cn('size-4 shrink-0 text-ink-3 opacity-0 group-hover/dock:opacity-100 group-data-[force=true]/dock:opacity-100 group-has-[:focus-visible,[data-state=open]]/dock:opacity-100 group-data-[pinned=true]/dock:opacity-100')} aria-hidden />}
     </button>
@@ -86,7 +86,7 @@ function WorkspaceBlock() {
         <DropdownMenuSeparator />
         {memberships.map((m) => (
           <DropdownMenuItem key={m.workspace.slug} onClick={() => user && navigate(homeFor(user, m.workspace.slug))}>
-            <Avatar name={m.workspace.name} size="sm" />
+            <Avatar name={m.workspace.name} size="sm" className="border-brand bg-brand text-on-brand" />
             <span className="flex-1 truncate">{m.workspace.name}</span>
             {m.workspace.slug === slug && <Check className="size-4" />}
           </DropdownMenuItem>

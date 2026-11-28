@@ -4,6 +4,7 @@ import { useWorkspace } from '@/auth/workspace'
 import { WorkspaceMark } from '@/components/common'
 import { DemoDock } from '@/components/dashboard/DemoDock'
 import { NotificationBell } from '@/components/NotificationBell'
+import { ScrollToTop } from '@/components/ScrollToTop'
 import { LiveRegion } from '@/components/shell/live'
 import { ReleaseSetupWhenReady } from '@/features/auth/SetupHandoff'
 import { cn } from '@/lib/utils'
@@ -23,6 +24,7 @@ export function CustomerLayout() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
+      <ScrollToTop />
       <a
         href="#main"
         className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-sm font-semibold text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2"

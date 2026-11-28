@@ -6,6 +6,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useWorkspace } from '@/auth/workspace'
 import { DemoDock } from '@/components/dashboard/DemoDock'
 import { SkeletonRows } from '@/components/ds/states'
+import { ScrollToTop } from '@/components/ScrollToTop'
 import { MobileBar } from '@/components/shell/CommandBar'
 import { useRegisterCommands, type Command } from '@/components/shell/commands'
 import { CommandPalette } from '@/components/shell/CommandPalette'
@@ -99,6 +100,7 @@ function Frame() {
 
   return (
     <div className="flex h-dvh w-full bg-canvas text-ink">
+      <ScrollToTop />
       <a href="#main" className="sr-only z-[60] rounded-control bg-ink px-4 py-2.5 text-sm font-medium text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to main content
       </a>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ChevronDown, Eye, Loader2, Lock, MessageSquareText, RotateCcw, Send, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, Eye, Loader2, Lock, MessageSquareText, RotateCcw, Send, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -81,6 +81,14 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
     el?.focus()
     el?.setSelectionRange(el.value.length, el.value.length)
   }, [focusTick, noteMode])
+
+  // Leaving the locked reply card for an internal note mounts the note field on the next paint.
+  const wasLockedReply = useRef(false)
+  useEffect(() => {
+    const lockedReply = (closed || resolved) && !noteMode
+    if (wasLockedReply.current && noteMode) requestAnimationFrame(() => noteRef.current?.focus())
+    wasLockedReply.current = lockedReply
+  }, [closed, resolved, noteMode])
 
   // A reply restored from storage that matches the draft still counts as AI-assisted.
   useEffect(() => {
@@ -192,13 +200,8 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
   const field = 'field-sizing-content max-h-[min(14rem,30svh)] min-h-[calc(4lh+1.25rem)] [@media(max-height:700px)]:min-h-[calc(2lh+1.25rem)] resize-none rounded-none border-0 bg-transparent px-4 py-2.5 text-[15px] leading-relaxed shadow-none focus-visible:ring-0 dark:bg-transparent'
   const showDraft = !noteMode && !closed && !readOnly && waitingOnUs(ticket) && draftBarVisible(draft, t.draft.isLoading)
   // One quiet notice at most, above the box, so the composer never stacks up warnings.
-  const notice = failed && !noteMode
-    ? 'failed'
-    : newActivity && !noteMode
-      ? 'new'
-        : resolved && !noteMode
-        ? 'resolved'
-        : null
+  const notice = failed && !noteMode ? 'failed' : newActivity && !noteMode ? 'new' : null
+  const locked = (closed || resolved) && !noteMode
 
   return (
     <div className="shrink-0 bg-thread px-3 pt-1 pb-3 sm:px-5 sm:pb-5">
@@ -216,12 +219,6 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
             <span>{firstName} sent a new message while you were writing. Your text is safe; read it before sending.</span>
             <button type="button" className="font-semibold underline" onClick={() => setNewActivity(false)}>Dismiss</button>
           </div>
-        )}
-        {notice === 'resolved' && (
-          <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-mint-ink">
-            <span className="font-medium">This ticket is resolved.</span> A reply moves it back to In Progress.
-            <button type="button" onClick={onReopen} className="font-semibold underline">Reopen without replying</button>
-          </p>
         )}
 
         <div className={cn('relative', showDraft && 'mt-9')}>
@@ -245,7 +242,11 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
               'relative z-10 overflow-hidden rounded-panel border transition-[border-color,box-shadow]',
               noteMode
                 ? 'border-note-solid/50 bg-surface shadow-[0_12px_32px_-14px_color-mix(in_srgb,var(--note-solid)_45%,transparent)] focus-within:border-note-solid focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--note-solid)_14%,transparent),0_12px_32px_-14px_color-mix(in_srgb,var(--note-solid)_45%,transparent)]'
-                : 'border-brand/50 bg-surface shadow-[0_12px_32px_-14px_color-mix(in_srgb,var(--brand)_45%,transparent)] focus-within:border-brand focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand)_15%,transparent),0_12px_32px_-14px_color-mix(in_srgb,var(--brand)_45%,transparent)]',
+                : locked
+                  ? resolved
+                    ? 'border-butter-line bg-surface shadow-card'
+                    : 'border-line bg-surface shadow-card'
+                  : 'border-brand/50 bg-surface shadow-[0_12px_32px_-14px_color-mix(in_srgb,var(--brand)_45%,transparent)] focus-within:border-brand focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--brand)_15%,transparent),0_12px_32px_-14px_color-mix(in_srgb,var(--brand)_45%,transparent)]',
             )}
           >
             {noteMode ? (
@@ -260,10 +261,31 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
                 aria-label="Internal note"
                 className={field}
               />
-            ) : closed ? (
-              <div className="flex flex-col items-center gap-3 px-5 py-6 text-center text-sm text-ink-3">
-                <p>This ticket is closed. Reopen it to reply, or switch to an internal note.</p>
-                <Button variant="outline" onClick={onReopen} disabled={readOnly}><RotateCcw /> Reopen ticket</Button>
+            ) : locked ? (
+              <div
+                role="status"
+                aria-labelledby="composer-lock-title"
+                className={cn('flex flex-col items-start gap-3 px-4 py-5 sm:px-5', resolved && 'bg-butter')}
+              >
+                <span
+                  className={cn(
+                    'flex size-10 items-center justify-center rounded-full',
+                    resolved ? 'bg-surface text-butter-ink shadow-card' : 'bg-sunken text-ink-2',
+                  )}
+                  aria-hidden
+                >
+                  {resolved ? <CheckCircle2 className="size-5" /> : <Lock className="size-5" />}
+                </span>
+                <div className="min-w-0">
+                  <h2 id="composer-lock-title" className={cn('text-base font-semibold', resolved ? 'text-butter-ink' : 'text-ink')}>
+                    {resolved ? 'This ticket is resolved' : 'This ticket is closed'}
+                  </h2>
+                  <p className={cn('mt-1 text-sm leading-5', resolved ? 'text-butter-ink/85' : 'text-ink-2')}>
+                    {resolved
+                      ? `${firstName} has been asked to confirm. Reopen it to reply, or switch to an internal note.`
+                      : 'Reopen it to reply, or switch to an internal note.'}
+                  </p>
+                </div>
               </div>
             ) : (
               <Textarea
@@ -295,10 +317,10 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
                     { value: 'note', label: <><Lock className="size-4 max-sm:hidden" aria-hidden /><span className="lg:hidden">Note</span><span className="max-lg:hidden">Internal note</span></> },
                   ]}
                 />
-                {!noteMode && (
+                {!noteMode && !locked && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm" disabled={!macros.data?.length || closed || readOnly}>
+                      <Button variant="outline" size="sm" disabled={!macros.data?.length || readOnly}>
                         <MessageSquareText /> <span className="max-sm:sr-only">Macros</span>
                       </Button>
                     </DropdownMenuTrigger>
@@ -315,7 +337,7 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
-                {!noteMode && usingDraft ? (
+                {!noteMode && !locked && usingDraft ? (
                   <p className="hidden items-center gap-1.5 text-xs font-medium text-lav-ink sm:flex">
                     <Sparkles className="size-3.5 text-ai" aria-hidden />
                     {editedFromDraft ? 'From AI draft, edited by you' : 'From AI draft'}
@@ -332,15 +354,19 @@ export function Composer({ ticket, t, mode, onModeChange, focusTick, readOnly, o
                   {addNote.isPending ? <Loader2 className="animate-spin" /> : <Lock />} Add note
                   <Kbd keys="mod+enter" inverse className="ml-1 max-md:hidden" />
                 </Button>
+              ) : locked ? (
+                <Button variant="outline" onClick={onReopen} disabled={readOnly} className="shrink-0">
+                  <RotateCcw aria-hidden /> Reopen ticket
+                </Button>
               ) : (
                 <div className="flex shrink-0 items-center">
-                  <Button onClick={() => requestSend(false)} disabled={!reply.trim() || send.isPending || closed || readOnly} className="rounded-r-none bg-brand text-on-brand hover:bg-brand/90 max-sm:h-9 max-sm:px-3">
+                  <Button onClick={() => requestSend(false)} disabled={!reply.trim() || send.isPending || readOnly} className="rounded-r-none bg-brand text-on-brand hover:bg-brand/90 max-sm:h-9 max-sm:px-3">
                     {send.isPending ? <Loader2 className="animate-spin" /> : <Send />} {usingDraft && !skipPreview ? 'Review & send' : 'Send'}
                     <Kbd keys="mod+enter" inverse className="ml-1 max-md:hidden" />
                   </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button aria-label="More send options" disabled={!reply.trim() || send.isPending || closed || readOnly} className="rounded-l-none border-l border-on-brand/25 bg-brand px-2 text-on-brand hover:bg-brand/90 max-sm:h-9">
+                      <Button aria-label="More send options" disabled={!reply.trim() || send.isPending || readOnly} className="rounded-l-none border-l border-on-brand/25 bg-brand px-2 text-on-brand hover:bg-brand/90 max-sm:h-9">
                         <ChevronDown />
                       </Button>
                     </DropdownMenuTrigger>

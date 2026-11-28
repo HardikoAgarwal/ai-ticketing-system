@@ -1,4 +1,4 @@
-import { ArrowDown, Download, FileText, ImageIcon, Lock, Loader2, MessagesSquare, Sparkles } from 'lucide-react'
+import { ArrowDown, Download, FileText, ImageIcon, Lock, Loader2, MessagesSquare, Sparkles, Star } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
@@ -13,9 +13,39 @@ import { cn } from '@/lib/utils'
 
 import { activityLook, dayLabel, isOpenStatus, waitingOnUs, type ThreadFilter } from './ticket-ui'
 
-const ECHOES = new Set(['CREATED', 'REPLIED', 'NOTE_ADDED', 'REQUESTER_REPLIED'])
+const ECHOES = new Set(['CREATED', 'REPLIED', 'NOTE_ADDED', 'REQUESTER_REPLIED', 'CSAT_RECEIVED'])
+
+const RATING_WORD: Record<number, string> = { 1: 'Poor', 2: 'Could be better', 3: 'Okay', 4: 'Good', 5: 'Excellent' }
 
 type Item = { key: string; at: string; kind: 'message'; message: Message } | { key: string; at: string; kind: 'event'; activity: Activity }
+
+/** The customer's star rating, shown in the conversation as a centred tag (not a plain event line). */
+function RatingTag({ score, comment, at }: { score: number; comment: string; at?: string }) {
+  return (
+    <li className="flex justify-center px-4">
+      <div className="inline-flex max-w-sm flex-col items-center gap-2.5 rounded-panel border border-butter-line bg-butter px-4 py-3.5 text-center shadow-card">
+        <span className="inline-flex items-center gap-1.5 rounded-chip border border-butter-line bg-surface px-2.5 py-1 text-[12px] font-semibold tracking-wide text-butter-ink uppercase">
+          <Star className="size-3.5 fill-current" aria-hidden />
+          Customer rating
+        </span>
+        <span className="flex gap-0.5" role="img" aria-label={`${score} out of 5 stars, ${RATING_WORD[score] ?? ''}`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} className={cn('size-5', n <= score ? 'fill-butter-ink text-butter-ink' : 'text-line-strong')} aria-hidden />
+          ))}
+        </span>
+        <p className="text-sm font-semibold text-butter-ink">
+          {score}/5 · {RATING_WORD[score] ?? 'Rated'}
+        </p>
+        {comment && <p className="max-w-full text-[13px] leading-5 text-butter-ink/90 italic [overflow-wrap:anywhere]">&ldquo;{comment}&rdquo;</p>}
+        {at && (
+          <p className="text-[11px] font-medium text-butter-ink/70">
+            <RelativeTime value={at} />
+          </p>
+        )}
+      </div>
+    </li>
+  )
+}
 
 function Attachments({ ticketId, attachments }: { ticketId: number; attachments: Attachment[] }) {
   const { api } = useWorkspace()
@@ -236,6 +266,7 @@ export function Thread({ ticket, meName, filter, onFilterChange }: { ticket: Sta
   // The customer spoke last and the ticket is still open: their latest message is waiting on us.
   const lastPublic = [...body].reverse().find((m) => !m.is_internal)
   const awaiting = isOpenStatus(ticket.status) && waitingOnUs(ticket) ? { at: lastPublic?.created_at ?? ticket.created_at } : null
+  const ratingAt = ticket.activities.find((a) => a.action === 'CSAT_RECEIVED')?.created_at
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -311,6 +342,9 @@ export function Thread({ ticket, meName, filter, onFilterChange }: { ticket: Sta
             <li className="rounded-control border border-dashed border-line-strong px-4 py-3 text-center text-[13px] text-ink-3">
               No reply yet. The first reply stops the response clock.
             </li>
+          )}
+          {filter !== 'notes' && ticket.csat_score != null && (
+            <RatingTag score={ticket.csat_score} comment={ticket.csat_comment} at={ratingAt} />
           )}
         </ol>
       </div>
