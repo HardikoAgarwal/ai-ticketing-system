@@ -16,6 +16,7 @@ export function SetupPreviewPage() {
   const [progress, setProgress] = useState(42)
   const [waking, setWaking] = useState(false)
   const [showError, setShowError] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
   const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(true)
 
@@ -62,6 +63,10 @@ export function SetupPreviewPage() {
               Error state
             </label>
             <label className="inline-flex items-center gap-2">
+              <input type="checkbox" checked={unavailable} onChange={(e) => setUnavailable(e.target.checked)} />
+              Server unavailable (with error state)
+            </label>
+            <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />
               Ready / opening handoff
             </label>
@@ -84,7 +89,8 @@ export function SetupPreviewPage() {
           progress={ready ? 100 : progress}
           ready={ready && !showError}
           waking={waking}
-          error={showError ? 'Could not reach the demo API. Try again in a moment.' : null}
+          error={showError ? (unavailable ? 'Please check back in a little while. We are working on getting it back.' : 'Could not reach the demo API. Try again in a moment.') : null}
+          unavailable={unavailable}
           onRetry={() => setShowError(false)}
           onBack={() => setOpen(false)}
         />

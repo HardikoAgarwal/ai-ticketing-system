@@ -16,7 +16,14 @@ import { TEMPLATES, type TemplateMeta } from './constants'
 import { lpBtnPrimary, LpBtnIcon } from './cta'
 import { EASE, WordReveal } from './motion'
 
-const isColdStart = (err: unknown) => err instanceof ApiError && (err.status === 0 || err.status >= 502)
+/** The server did not answer properly (asleep, restarting, crashed): worth trying again quietly, and worth calling "unavailable" if it never recovers. */
+const isServerDown = (err: unknown) => err instanceof ApiError && (err.status === 0 || err.status >= 500)
+
+/** Waits between silent retries when starting a demo (three retries, then we tell the visitor). */
+const RETRY_DELAYS_MS = [3000, 5000, 8000]
+/** How long the start request may stay unanswered before we explain that the server is waking up. */
+const SLOW_AFTER_MS = 5000
+const UNAVAILABLE_MESSAGE = 'Please check back in a little while. We are working on getting it back.'
 
 /** Solid accent strip + ink for each desk. */
 const THEMES: Record<string, { accent: string; accentInk: string }> = {
@@ -116,6 +123,9 @@ export function Demo({ notice }: { notice?: string | null }) {
   const [busy, setBusy] = useState<TemplateMeta | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
+  /** The start request has been waiting a while: the free-tier server is probably waking up. */
+  const [slow, setSlow] = useState(false)
   const [done, setDone] = useState(false)
 
   const live = useQuery({
@@ -156,20 +166,30 @@ export function Demo({ notice }: { notice?: string | null }) {
     if (busy && !error) return
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) trigger.current = document.activeElement
     setError(null)
+    setUnavailable(false)
+    setSlow(false)
     setDone(false)
     setBusy(t)
     const started = Date.now()
     const run = ++launchRun.current
+    const slowTimer = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS)
     try {
       let slug: string | null = null
-      for (let attempt = 0; attempt < 4 && !slug; attempt++) {
+      for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length && !slug; attempt++) {
         try {
           slug = await startDemo(t.key)
         } catch (err) {
-          if (!isColdStart(err) || attempt === 3) throw err
-          await new Promise((r) => setTimeout(r, 4000))
+          // A sleeping or restarting server: try again without bothering the visitor. Anything else (limits, validation) is shown as it is.
+          if (!isServerDown(err) || attempt === RETRY_DELAYS_MS.length) throw err
+          await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]))
+          if (run !== launchRun.current) {
+            window.clearTimeout(slowTimer)
+            return
+          }
         }
       }
+      window.clearTimeout(slowTimer)
+      setSlow(false)
       if (!slug) return
       // The sandbox is often ready instantly; keep the setup screen up long enough to read the steps (and play a round).
       const left = MIN_SETUP_MS - (Date.now() - started)
@@ -182,7 +202,15 @@ export function Demo({ notice }: { notice?: string | null }) {
       await import('@/features/home/HomePage')
       navigate(`/w/${slug}/agent`)
     } catch (err) {
-      setError(errorMessage(err))
+      window.clearTimeout(slowTimer)
+      if (run !== launchRun.current) return
+      setSlow(false)
+      if (isServerDown(err)) {
+        setUnavailable(true)
+        setError(UNAVAILABLE_MESSAGE)
+      } else {
+        setError(errorMessage(err))
+      }
     }
   }
 
@@ -221,13 +249,16 @@ export function Demo({ notice }: { notice?: string | null }) {
             step={step}
             progress={progress}
             ready={done && !error}
-            waking={elapsed > MIN_SETUP_MS / 1000 + 3}
+            waking={slow}
             error={error}
+            unavailable={unavailable}
             onRetry={() => launch(busy)}
             onBack={() => {
               launchRun.current++
               setBusy(null)
               setError(null)
+              setUnavailable(false)
+              setSlow(false)
               setDone(false)
               window.setTimeout(() => trigger.current?.focus(), 0)
             }}

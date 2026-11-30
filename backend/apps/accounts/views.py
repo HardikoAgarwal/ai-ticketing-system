@@ -6,7 +6,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.exceptions import InvalidToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.workspaces.models import Invite, Membership
 from apps.workspaces.services import create_workspace
@@ -24,6 +25,18 @@ class LoginView(TokenObtainPairView):
     throttle_scope = "login"
 
 
+@extend_schema(tags=["Auth"], summary="Exchange refresh token for a new access token")
+class RefreshView(TokenRefreshView):
+    """simplejwt looks the user up while refreshing; if that account is gone (an expired demo user, a deleted member) it raised
+    User.DoesNotExist and answered 500. A token for a user that no longer exists is just an invalid token: answer 401."""
+
+    def post(self, request, *args, **kwargs):
+        try:
+            return super().post(request, *args, **kwargs)
+        except User.DoesNotExist:
+            raise InvalidToken("The account for this token no longer exists.") from None
+
+
 @extend_schema(tags=["Auth"], summary="Current authenticated user and their workspace memberships")
 class MeView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
@@ -39,6 +52,7 @@ class MeView(generics.RetrieveAPIView):
     responses=UserSerializer,
 )
 class RegisterView(APIView):
+    authentication_classes = ()
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "register"
@@ -58,6 +72,7 @@ class RegisterView(APIView):
 
 @extend_schema(tags=["Auth"], summary="Accept a workspace invite by creating your account", request=AcceptInviteSerializer, responses=UserSerializer)
 class AcceptInviteView(APIView):
+    authentication_classes = ()
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "register"

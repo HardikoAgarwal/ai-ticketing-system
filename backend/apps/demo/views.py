@@ -21,6 +21,8 @@ class DemoStartSerializer(serializers.Serializer):
 
 @extend_schema(tags=["Demo"], summary="Available sandbox templates", responses=None)
 class DemoTemplatesView(APIView):
+    # Public: never try to authenticate, so a stale token left in the browser cannot turn into a 401.
+    authentication_classes = ()
     permission_classes = (AllowAny,)
 
     def get(self, request):
@@ -34,6 +36,7 @@ class DemoTemplatesView(APIView):
     responses=None,
 )
 class DemoStartView(APIView):
+    authentication_classes = ()
     permission_classes = (AllowAny,)
     throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "demo_start"

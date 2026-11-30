@@ -167,7 +167,7 @@ function NavGroup({ item }: { item: DockItem }) {
               <NavRow item={c} sub />
             </li>
           )
-        })}
+        })}s
       </ul>
     </div>
   )

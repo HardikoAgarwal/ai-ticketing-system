@@ -114,9 +114,12 @@ export class ApiError extends Error {
 
 export const api = axios.create({ baseURL: `${API_URL}/api/v1`, timeout: 20000 })
 
+/** Calls anyone can make. They never carry a token: a stale one left in the browser (say from an expired demo) would only make them fail. */
+const PUBLIC_PATHS = ['/demo/', '/auth/login', '/auth/register', '/auth/refresh', '/auth/accept-invite', '/workspace-requests/']
+
 api.interceptors.request.use((config) => {
   const token = sessionStore.access
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token && !PUBLIC_PATHS.some((p) => config.url?.startsWith(p))) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 

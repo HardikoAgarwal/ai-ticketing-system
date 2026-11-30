@@ -1,4 +1,4 @@
-import { AlertCircle, Check, Loader2, RotateCcw, ServerCog, Zap } from 'lucide-react'
+import { AlertCircle, Check, Loader2, RotateCcw, ServerCog, ServerCrash, Zap } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -18,6 +18,8 @@ export interface SetupScreenProps {
   /** Sandbox is ready — show the handoff cue before navigating into the dashboard. */
   ready?: boolean
   error?: string | null
+  /** The error is "the server is down", not a mistake the visitor can fix: shows a calmer "unavailable, check back later" note. */
+  unavailable?: boolean
   onRetry?: () => void
   onBack: () => void
   /** `reveal` slides setup up to uncover the dashboard; default is a soft fade. */
@@ -168,7 +170,7 @@ function TicketStampGame({ paused, carry = false }: { paused?: boolean; /** Cont
  * Full-screen "setting up your environment" view. Presentational: the caller owns the real request and tells it how far along it is;
  * the last one only completes when the caller says so. Announces each step to screen readers.
  */
-export function SetupScreen({ name, step, progress, waking = false, ready = false, error = null, onRetry, onBack, exitMode = 'fade' }: SetupScreenProps) {
+export function SetupScreen({ name, step, progress, waking = false, ready = false, error = null, unavailable = false, onRetry, onBack, exitMode = 'fade' }: SetupScreenProps) {
   const reduce = useReducedMotion()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const retryRef = useRef<HTMLButtonElement>(null)
@@ -220,13 +222,13 @@ export function SetupScreen({ name, step, progress, waking = false, ready = fals
           className={cn('flex min-h-0 flex-col overflow-hidden rounded-[1.5rem] bg-white p-5 sm:p-6', HARD)}
         >
           <p className="text-[11px] font-bold tracking-[0.1em] uppercase opacity-55">
-            {error ? 'Setup stopped' : ready ? 'Ready' : 'Booting sandbox'} · {Math.min(step, SETUP_STEPS.length - 1) + 1}/{SETUP_STEPS.length}
+            {error ? (unavailable ? 'Demo unavailable' : 'Setup stopped') : ready ? 'Ready' : 'Booting sandbox'} · {Math.min(step, SETUP_STEPS.length - 1) + 1}/{SETUP_STEPS.length}
           </p>
           <h1 id="setup-title" ref={headingRef} tabIndex={-1} className="mt-2 truncate text-[clamp(1.7rem,3.5vw,2.4rem)] leading-[1.05] font-semibold tracking-[-0.04em] outline-none">
             {name}
           </h1>
           <p className="mt-1.5 line-clamp-2 text-sm font-medium opacity-70">
-            {error ? 'Something went sideways.' : ready ? 'Opening your workspace…' : current.hint}
+            {error ? (unavailable ? 'We could not reach the demo server.' : 'Something went sideways.') : ready ? 'Opening your workspace…' : current.hint}
           </p>
 
           <div className="mt-5" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
@@ -279,16 +281,45 @@ export function SetupScreen({ name, step, progress, waking = false, ready = fals
             })}
           </ol>
 
-          {waking && !error && (
-            <p className="mt-3 flex items-start gap-2 text-xs font-semibold opacity-75">
-              <ServerCog className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              Demo server is waking up — first start can take up to a minute.
-            </p>
-          )}
+          <AnimatePresence initial={false}>
+            {waking && !error && !ready && (
+              <motion.div
+                key="waking"
+                role="status"
+                initial={reduce ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35 }}
+                className="mt-3 flex items-start gap-3 rounded-2xl border-2 border-(--lp-ink)/15 bg-(--lp-paper) px-3.5 py-3"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-(--lp-ink) bg-(--lp-butter)">
+                  <ServerCog className="size-4 animate-pulse motion-reduce:animate-none" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">The server is waking up</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug font-medium opacity-70">
+                    The demo sleeps when nobody is using it, so the first start can take up to a minute. Play a round while you wait; it will open on its own.
+                  </span>
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {error && (
             <div role="alert" className={cn('mt-3 rounded-2xl bg-(--lp-rose) p-3', HARD.replace('shadow-[4px_4px_0_0_var(--lp-ink)]', 'shadow-[2px_2px_0_0_var(--lp-ink)]'))}>
-              <p className="text-sm font-bold">{error}</p>
+              {unavailable ? (
+                <div className="flex items-start gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-(--lp-ink) bg-white">
+                    <ServerCrash className="size-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold">The demo is unavailable right now</p>
+                    <p className="mt-0.5 text-[13px] leading-snug font-medium opacity-80">{error}</p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm font-bold">{error}</p>
+              )}
               <div className="mt-2 flex flex-wrap gap-2">
                 {onRetry && (
                   <button
