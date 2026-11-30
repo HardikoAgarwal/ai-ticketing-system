@@ -31,6 +31,8 @@ const STEP_COLORS = ['#7c5cff', '#d4f07a', '#ff9eb8', '#ffc14d', '#2dd4bf'] as c
 const PROGRESS_COLOR = '#6a4df4'
 const HARD = 'border-2 border-(--lp-ink) shadow-[4px_4px_0_0_var(--lp-ink)]'
 
+const SOFT_HARD = HARD.replace('shadow-[4px_4px_0_0_var(--lp-ink)]', 'shadow-[2px_2px_0_0_var(--lp-ink)]')
+
 const TICKETS = [
   { id: 'a', label: 'Billing', color: '#7c5cff' },
   { id: 'b', label: 'SSO', color: '#ff6a4d' },
@@ -184,6 +186,24 @@ export function SetupScreen({ name, step, progress, waking = false, ready = fals
     if (error) retryRef.current?.focus()
   }, [error])
 
+  const actions = (
+    <>
+      {onRetry && (
+        <button
+          ref={retryRef}
+          type="button"
+          onClick={onRetry}
+          className={cn('lp-focus inline-flex h-10 items-center gap-1.5 rounded-full bg-(--lp-violet) px-4 text-sm font-bold text-white', SOFT_HARD)}
+        >
+          <RotateCcw className="size-3.5" aria-hidden /> Try again
+        </button>
+      )}
+      <button type="button" onClick={onBack} className={cn('lp-focus inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-bold', SOFT_HARD)}>
+        Back
+      </button>
+    </>
+  )
+
   return (
     <motion.div
       initial={reveal ? false : { opacity: 0 }}
@@ -305,36 +325,10 @@ export function SetupScreen({ name, step, progress, waking = false, ready = fals
             )}
           </AnimatePresence>
 
-          {error && (
-            <div role="alert" className={cn('mt-3 rounded-2xl bg-(--lp-rose) p-3', HARD.replace('shadow-[4px_4px_0_0_var(--lp-ink)]', 'shadow-[2px_2px_0_0_var(--lp-ink)]'))}>
-              {unavailable ? (
-                <div className="flex items-start gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-(--lp-ink) bg-white">
-                    <ServerCrash className="size-4" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold">The demo is unavailable right now</p>
-                    <p className="mt-0.5 text-[13px] leading-snug font-medium opacity-80">{error}</p>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm font-bold">{error}</p>
-              )}
-              <div className="mt-2 flex flex-wrap gap-2">
-                {onRetry && (
-                  <button
-                    ref={retryRef}
-                    type="button"
-                    onClick={onRetry}
-                    className={cn('lp-focus inline-flex h-9 items-center gap-1.5 rounded-full bg-(--lp-violet) px-3.5 text-sm font-bold text-white', HARD.replace('shadow-[4px_4px_0_0_var(--lp-ink)]', 'shadow-[2px_2px_0_0_var(--lp-ink)]'))}
-                  >
-                    <RotateCcw className="size-3.5" aria-hidden /> Try again
-                  </button>
-                )}
-                <button type="button" onClick={onBack} className={cn('lp-focus inline-flex h-9 items-center rounded-full bg-white px-3.5 text-sm font-bold', HARD.replace('shadow-[4px_4px_0_0_var(--lp-ink)]', 'shadow-[2px_2px_0_0_var(--lp-ink)]'))}>
-                  Back
-                </button>
-              </div>
+          {error && !unavailable && (
+            <div role="alert" className={cn('mt-3 rounded-2xl bg-(--lp-rose) p-3', SOFT_HARD)}>
+              <p className="text-sm font-bold">{error}</p>
+              <div className="mt-2 flex flex-wrap gap-2">{actions}</div>
             </div>
           )}
         </motion.div>
@@ -344,6 +338,42 @@ export function SetupScreen({ name, step, progress, waking = false, ready = fals
           <TicketStampGame paused={Boolean(error)} carry={reveal} />
         </motion.div>
       </div>
+
+      {/* The server is down: say so in a popup over the whole screen */}
+      <AnimatePresence>
+        {error && unavailable && (
+          <motion.div
+            key="unavailable"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="absolute inset-0 z-10 flex items-center justify-center bg-(--lp-ink)/45 p-4"
+          >
+            <motion.div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="unavailable-title"
+              aria-describedby="unavailable-desc"
+              initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className={cn('w-full max-w-md rounded-[1.75rem] bg-white p-6 text-center sm:p-8', HARD)}
+            >
+              <span className="mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-(--lp-ink) bg-(--lp-rose) shadow-[3px_3px_0_0_var(--lp-ink)]">
+                <ServerCrash className="size-8" aria-hidden />
+              </span>
+              <h2 id="unavailable-title" className="mt-5 text-2xl leading-tight font-semibold tracking-[-0.03em]">
+                The demo is unavailable right now
+              </h2>
+              <p id="unavailable-desc" className="mt-2 text-[15px] leading-relaxed font-medium opacity-75">
+                {error}
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">{actions}</div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
