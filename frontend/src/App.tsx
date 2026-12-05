@@ -13,6 +13,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { NewTicketPage } from '@/pages/customer/NewTicketPage'
 import { TicketDetailPage } from '@/pages/customer/TicketDetailPage'
 import { TicketsPage } from '@/pages/customer/TicketsPage'
+import { RouteMeta } from '@/seo/RouteMeta'
 
 const HomePage = lazy(() => import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })))
 const AgentHistoryPage = lazy(() => import('@/features/history/HistoryPage').then((m) => ({ default: m.HistoryPage })))
@@ -37,6 +38,7 @@ function WorkspaceRedirect() {
 export default function App() {
   return (
     <>
+      <RouteMeta />
       {/* Outside Suspense so setup stays painted while the dashboard chunk loads underneath. */}
       <SetupHandoffOverlay />
       <Suspense fallback={<FullPageLoader />}>

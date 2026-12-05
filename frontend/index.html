@@ -2,10 +2,90 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AI-assisted, multi-workspace helpdesk: triage, grounded drafts with citations, real-time updates" />
-    <title>Helpdesk AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Search. These are the defaults; src/seo/RouteMeta.tsx swaps the title, description, canonical and robots per page. -->
+    <title>Helpdesk AI | AI triage and cited replies for support teams</title>
+    <meta name="description" content="A multi-workspace support desk where AI triages every ticket, spots duplicates and sentiment, and drafts replies grounded in your knowledge base, with citations." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://helpdeskai.hardikagarwal.in/" />
+    <meta name="application-name" content="Helpdesk AI" />
+    <meta name="author" content="Helpdesk AI" />
+    <meta name="keywords" content="helpdesk, support desk, AI ticket triage, knowledge base, cited replies, multi-workspace, customer support" />
+
+    <!-- Icons: SVG for modern browsers, ICO and PNG for the rest, a full-bleed one for iOS, maskable for Android -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0b7a5c" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Helpdesk AI" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Link previews: Facebook, LinkedIn, Slack, WhatsApp, iMessage, Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Helpdesk AI" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://helpdeskai.hardikagarwal.in/" />
+    <meta property="og:title" content="Helpdesk AI: answer customers faster" />
+    <meta property="og:description" content="AI triages every ticket and drafts replies grounded in your knowledge base, with citations. Agents stay in control. Try a live demo in seconds." />
+    <meta property="og:image" content="https://helpdeskai.hardikagarwal.in/og-image.png" />
+    <meta property="og:image:secure_url" content="https://helpdeskai.hardikagarwal.in/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Helpdesk AI: answer customers faster. Ticket cards showing AI triage and a drafted reply with citations." />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Helpdesk AI: answer customers faster" />
+    <meta name="twitter:description" content="AI triages every ticket and drafts replies grounded in your knowledge base, with citations. Try a live demo in seconds." />
+    <meta name="twitter:image" content="https://helpdeskai.hardikagarwal.in/og-image.png" />
+    <meta name="twitter:image:alt" content="Helpdesk AI: answer customers faster. Ticket cards showing AI triage and a drafted reply with citations." />
+
+    <!-- Structured data: what this site is, for Google -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://helpdeskai.hardikagarwal.in/#website",
+            "url": "https://helpdeskai.hardikagarwal.in/",
+            "name": "Helpdesk AI",
+            "description": "A multi-workspace support desk where AI triages every ticket and drafts cited replies.",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://helpdeskai.hardikagarwal.in/#app",
+            "name": "Helpdesk AI",
+            "url": "https://helpdeskai.hardikagarwal.in/",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Help desk software",
+            "operatingSystem": "Web",
+            "description": "AI does the first pass on every support ticket: it triages, detects duplicates and sentiment, and drafts a reply grounded in the workspace's own knowledge base, with citations. Agents stay in control; customers get a clean portal with self-service suggestions.",
+            "image": "https://helpdeskai.hardikagarwal.in/og-image.png",
+            "screenshot": "https://helpdeskai.hardikagarwal.in/og-image.png",
+            "featureList": [
+              "AI ticket triage: category, priority, sentiment and a one-line summary",
+              "Reply drafts with citations from your knowledge base",
+              "Duplicate ticket detection",
+              "Multi-workspace with owner, admin, agent and customer roles",
+              "SLA targets, analytics and real-time updates",
+              "Live demo workspaces, ready in seconds"
+            ]
+          }
+        ]
+      }
+    </script>
+
     <script>
       // Apply the saved theme before first paint (no flash). The marketing page (/) never goes dark.
       try {
@@ -17,6 +97,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- For crawlers and readers without JavaScript: the same message in plain HTML -->
+    <noscript>
+      <main style="max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; font-family: system-ui, sans-serif; line-height: 1.55">
+        <h1>Helpdesk AI: answer customers faster</h1>
+        <p>A multi-workspace support desk where AI does the first pass. It triages every ticket, spots duplicates and sentiment, and drafts a reply grounded in your own knowledge base, with citations. Agents stay in control, and customers get a clean portal with self-service suggestions.</p>
+        <ul>
+          <li>AI triage with category, priority, sentiment and a one-line summary</li>
+          <li>Reply drafts that cite the help articles they used</li>
+          <li>Duplicate detection, SLA targets, analytics and live updates</li>
+          <li>Separate workspaces with owner, admin, agent and customer roles</li>
+        </ul>
+        <p>Helpdesk AI needs JavaScript to run. Turn it on to try the live demo.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

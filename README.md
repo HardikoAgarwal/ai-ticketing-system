@@ -6,7 +6,7 @@ A multi-workspace support desk where AI does the first pass: it triages every ti
 
 | | |
 |---|---|
-| **Live demo** | _add your Cloudflare Pages URL_ (one click creates a private, pre-filled sandbox) |
+| **Live demo** | [helpdeskai.hardikagarwal.in](https://helpdeskai.hardikagarwal.in) (one click creates a private, pre-filled sandbox) |
 | **API + Swagger** | _add your API URL_`/api/docs/` |
 | **Architecture write-up** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 

@@ -1,0 +1,10 @@
+# Helpdesk AI: the public landing page is indexable; the app itself is private.
+User-agent: *
+Allow: /
+Disallow: /w/
+Disallow: /login
+Disallow: /invite/
+Disallow: /_design
+Disallow: /_setup-preview
+
+Sitemap: https://helpdeskai.hardikagarwal.in/sitemap.xml
