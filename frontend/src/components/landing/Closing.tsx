@@ -1,14 +1,13 @@
-import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { cn } from '@/lib/utils'
 
-import { BRAND, GITHUB_URL } from './constants'
-import { lpBtnInk, lpBtnLimeOnDark, lpBtnSecondaryOnDark, LpBtnIcon } from './cta'
+import { BRAND } from './constants'
+import { lpBtnLimeOnDark, lpBtnSecondaryOnDark, LpBtnIcon } from './cta'
 import { EASE, Reveal, WordReveal } from './motion'
-import { GithubMark } from './Nav'
 
 const FAQ_GROUPS: { label: string; items: { q: string; a: string }[] }[] = [
   {
@@ -32,7 +31,6 @@ const FAQ_GROUPS: { label: string; items: { q: string; a: string }[] }[] = [
     items: [
       { q: 'Can I bring my own knowledge base and categories?', a: 'Yes. Each workspace has its own articles, categories, SLA targets, tone of voice and team. Request a workspace and edit all of it in Settings once you are set up.' },
       { q: 'Can my team and customers both log in?', a: 'Yes. Workspaces have owners, admins, agents and customers. Agents get the queue and AI tools; customers get a simple portal to raise and follow tickets.' },
-      { q: 'Is it free and open source?', a: 'It is a portfolio project, open on GitHub, and runs entirely on free hosting tiers.' },
     ],
   },
 ]
@@ -142,12 +140,9 @@ export function Footer() {
   return (
     <footer data-nav="light" className="relative -mt-10 overflow-hidden rounded-t-[2.5rem] bg-(--lp-lime) text-(--lp-ink)">
       <div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <p className="max-w-xs text-2xl leading-tight font-semibold tracking-[-0.03em]">Support that shows its work.</p>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={cn(lpBtnInk, 'mt-6 h-12 gap-2 px-5 text-sm')}>
-              <GithubMark className="size-4" /> Star on GitHub
-            </a>
           </div>
           <Col title="Product">
             <li><a className={link} href="#story">How it works</a></li>
@@ -159,12 +154,7 @@ export function Footer() {
             <li><a className={link} href="#request">Request a workspace</a></li>
             <li><Link className={link} to="/login">Log in</Link></li>
           </Col>
-          <Col title="Project">
-            <li><a className={link} href={GITHUB_URL} target="_blank" rel="noreferrer">Source code <ArrowUpRight className="size-3.5" /></a></li>
-            <li className="text-sm font-normal opacity-70">Built with React, Django and Gemini.</li>
-          </Col>
         </div>
-        <p className="mt-12 text-sm opacity-70">A portfolio project: the demo data is fictional. Workspace requests are kept only so we can reply to them.</p>
       </div>
       <div className="pointer-events-none mt-8 overflow-hidden px-2 pb-2 select-none" aria-hidden>
         <p className="text-center text-[clamp(3rem,13.4vw,15rem)] leading-[0.95] font-semibold tracking-[-0.07em] whitespace-nowrap text-(--lp-ink)">{BRAND}</p>

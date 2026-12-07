@@ -2,7 +2,6 @@ import { Cloud, Monitor, ShoppingBag, type LucideIcon } from 'lucide-react'
 
 /** One place to rename the product. */
 export const BRAND = 'Helpdesk AI'
-export const GITHUB_URL = 'https://github.com/HardikoAgarwal/ai-ticketing-system'
 
 export interface PreviewTicket {
   ref: string
